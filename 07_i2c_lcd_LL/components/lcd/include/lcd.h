@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdint.h>
 #include <pcf8574.h>
 #include <esp_err.h>
 
@@ -13,3 +14,11 @@
 #define LCD_D5_BIT (1<<5)
 #define LCD_D6_BIT (1<<6)
 #define LCD_D7_BIT (1<<7)
+
+// lcd configuration
+typedef struct
+{
+    pcf8574_t *pcf8574;
+    uint8_t rows;
+    uint8_t columns;
+} lcd_t;
