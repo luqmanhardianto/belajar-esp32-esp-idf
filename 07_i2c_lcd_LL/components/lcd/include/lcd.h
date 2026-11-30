@@ -22,3 +22,15 @@ typedef struct
     uint8_t rows;
     uint8_t columns;
 } lcd_t;
+
+
+/* lcd init */
+esp_err_t lcd_init(lcd_t *lcd);
+
+/* lcd control */
+esp_err_t lcd_clear(lcd_t *lcd);
+esp_err_t lcd_set_cursor(
+    lcd_t *lcd,
+    uint8_t row,
+    uint8_t column
+);
