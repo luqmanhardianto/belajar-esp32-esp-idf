@@ -34,3 +34,6 @@ esp_err_t lcd_set_cursor(
     uint8_t row,
     uint8_t column
 );
+
+/* lcd data transmission */
+esp_err_t lcd_write_char(lcd_t *lcd);
