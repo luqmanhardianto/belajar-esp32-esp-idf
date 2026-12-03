@@ -35,8 +35,11 @@ esp_err_t lcd_init(
     uint8_t rows
 );
 
-/* lcd control */
+/* lcd display control */
 esp_err_t lcd_clear(lcd_t *lcd);
+esp_err_t lcd_home(lcd_t *lcd);
+
+/* lcd cursor control */
 esp_err_t lcd_set_cursor(
     lcd_t *lcd,
     uint8_t row,
