@@ -19,13 +19,21 @@
 typedef struct
 {
     pcf8574_t *pcf8574;
+
     uint8_t rows;
     uint8_t columns;
+
+    uint8_t backlight;
+    uint8_t display_control;
 } lcd_t;
 
 
 /* lcd init */
-esp_err_t lcd_init(lcd_t *lcd);
+esp_err_t lcd_init(
+    lcd_t *lcd,
+    uint8_t cols,
+    uint8_t rows
+);
 
 /* lcd control */
 esp_err_t lcd_clear(lcd_t *lcd);
@@ -36,4 +44,12 @@ esp_err_t lcd_set_cursor(
 );
 
 /* lcd data transmission */
-esp_err_t lcd_write_char(lcd_t *lcd);
+esp_err_t lcd_write_char(
+    lcd_t *lcd, 
+    char character
+);
+
+esp_err_t lcd_write_string(
+    lcd_t *lcd, 
+    const char *string
+);
