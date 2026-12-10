@@ -19,7 +19,7 @@ static esp_err_t lcd_write_nibble(
     uint8_t rs
 );
 
-static esp_err_t lcd_pulse_nibble(
+static esp_err_t lcd_pulse_enable(
     lcd_t *lcd,
     uint8_t data
 );
