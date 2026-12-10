@@ -23,3 +23,9 @@ static esp_err_t lcd_pulse_enable(
     lcd_t *lcd,
     uint8_t data
 );
+
+static esp_err_t lcd_send_byte(
+    lcd_t *lcd,
+    uint8_t data,
+    uint8_t rs
+);
