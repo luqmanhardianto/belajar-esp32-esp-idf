@@ -39,3 +39,17 @@ static esp_err_t lcd_send_data(
     lcd_t *lcd,
     uint8_t data
 );
+
+// implementation private func
+static esp_err_t lcd_write_nibble(
+    lcd_t *lcd,
+    uint8_t nibble,
+    uint8_t rs
+)
+{
+    /*
+    (nibble & 0x0F)<<4 - masking lower nibble only, and shift it to upper nibble
+    (rs ? LCD_RS_BIT:0) - 
+    */
+    uint8_t data = ((nibble&0x0F)<<4) | (rs ? LCD_RS_BIT:0) | lcd->backlight;
+}
