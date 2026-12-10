@@ -1,7 +1,13 @@
 #include <stdio.h>
 #include "lcd.h"
 
-void func(void)
-{
+// lcd pin mapping
+#define LCD_RS_BIT (1<<0)
+#define LCD_RW_BIT (1<<1)
+#define LCD_E_BIT (1<<2)
+#define LCD_BL_BIT (1<<3)
 
-}
+#define LCD_D4_BIT (1<<4)
+#define LCD_D5_BIT (1<<5)
+#define LCD_D6_BIT (1<<6)
+#define LCD_D7_BIT (1<<7)
