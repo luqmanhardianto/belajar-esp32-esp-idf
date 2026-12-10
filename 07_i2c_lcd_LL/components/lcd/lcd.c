@@ -11,3 +11,9 @@
 #define LCD_D5_BIT (1<<5)
 #define LCD_D6_BIT (1<<6)
 #define LCD_D7_BIT (1<<7)
+
+static esp_err_t lcd_write_nibble(
+    lcd_t *lcd,
+    uint8_t nibble,
+    uint8_t rs
+);
