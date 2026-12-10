@@ -29,3 +29,8 @@ static esp_err_t lcd_send_byte(
     uint8_t data,
     uint8_t rs
 );
+
+static esp_err_t lcd_send_command(
+    lcd_t *lcd,
+    uint8_t command
+);
