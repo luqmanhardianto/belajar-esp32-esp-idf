@@ -45,6 +45,8 @@ static const char *TAG="lcd";
 
 
 // implementation private func
+// ==============================
+// write nibble data using for 4bit interface lcd
 static esp_err_t lcd_write_nibble(
     lcd_t *lcd,
     uint8_t nibble,
@@ -59,9 +61,17 @@ static esp_err_t lcd_write_nibble(
     */
     uint8_t data = ((nibble&0x0F)<<4) | (rs ? LCD_RS_BIT:0) | lcd->backlight;
 
+    // write nibble data
     ESP_RETURN_ON_ERROR(
         pcf8574_write(lcd->pcf8574, data), 
         TAG,
         "failed to write lcd nibble"
+    );
+
+    // pulse lcd enable
+    ESP_RETURN_ON_ERROR(
+        lcd_pulse_enable(lcd,data),
+        TAG,
+        "failed to pulse lcd enable"
     );
 }
