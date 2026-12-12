@@ -77,3 +77,16 @@ static esp_err_t lcd_write_nibble(
 
     return ESP_OK;
 }
+
+// pulse trigger function for nibble data sending to controller lcd
+static esp_err_t lcd_pulse_enable(
+    lcd_t *lcd,
+    uint8_t data
+){
+    // enable high
+    ESP_RETURN_ON_ERROR(
+        pcf8574_write(lcd->pcf8574, data | LCD_E_BIT),
+        TAG,
+        "failed to set enable high"
+    );
+}
