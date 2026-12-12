@@ -74,4 +74,6 @@ static esp_err_t lcd_write_nibble(
         TAG,
         "failed to pulse lcd enable"
     );
+
+    return ESP_OK;
 }
