@@ -89,4 +89,17 @@ static esp_err_t lcd_pulse_enable(
         TAG,
         "failed to set enable high"
     );
+
+    esp_rom_delay_us(1);
+
+    // enable low
+    ESP_RETURN_ON_ERROR(
+        pcf8574_write(lcd->pcf8574, data),
+        TAG,
+        "failed to set enable low"
+    );
+
+    esp_rom_delay_us(50);
+
+    return ESP_OK;
 }
