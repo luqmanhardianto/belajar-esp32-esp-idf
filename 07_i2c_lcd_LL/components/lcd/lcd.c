@@ -49,7 +49,9 @@ static esp_err_t lcd_write_nibble(
 {
     /*
     (nibble & 0x0F)<<4 - masking lower nibble only, and shift it to upper nibble
-    (rs ? LCD_RS_BIT:0) - 
+    (rs ? LCD_RS_BIT:0) - tenary operator, if rs true : LCD_RS_BIT, false : 0
+    lcd->backlight - value of lcd backlight
+    after all value calculate, combine it using OR operator
     */
     uint8_t data = ((nibble&0x0F)<<4) | (rs ? LCD_RS_BIT:0) | lcd->backlight;
 }
