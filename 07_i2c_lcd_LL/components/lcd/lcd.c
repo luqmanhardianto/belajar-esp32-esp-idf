@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "lcd.h"
+#include "esp_check.h"
 
 // lcd pin mapping
 #define LCD_RS_BIT (1<<0)
@@ -40,6 +41,9 @@ static esp_err_t lcd_send_data(
     uint8_t data
 );
 
+static const char *TAG="lcd";
+
+
 // implementation private func
 static esp_err_t lcd_write_nibble(
     lcd_t *lcd,
@@ -54,4 +58,10 @@ static esp_err_t lcd_write_nibble(
     after all value calculate, combine it using OR operator
     */
     uint8_t data = ((nibble&0x0F)<<4) | (rs ? LCD_RS_BIT:0) | lcd->backlight;
+
+    ESP_RETURN_ON_ERROR(
+        pcf8574_write(lcd->pcf8574, data), 
+        TAG,
+        "failed to write lcd nibble"
+    );
 }
