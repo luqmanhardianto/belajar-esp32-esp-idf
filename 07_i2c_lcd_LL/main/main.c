@@ -2,6 +2,7 @@
 
 #include <i2c_bus.h>
 #include <pcf8574.h>
+#include <lcd.h>
 
 #include <esp_log.h>
 
@@ -22,59 +23,26 @@ void app_main(void)
     };
 
 
-    ESP_ERROR_CHECK(i2c_bus_init(&i2c_config, &bus_handle));
+    ESP_ERROR_CHECK(
+        i2c_bus_init(&i2c_config, &bus_handle)
+    );
 
     pcf8574_t pcf8574_config = {
         .address = 0x27,
         .frequency = 100000
     };
 
-    ESP_ERROR_CHECK(pcf8574_init(
-        &pcf8574_config,
-        bus_handle
-    ));
+    ESP_ERROR_CHECK(
+        pcf8574_init(&pcf8574_config,bus_handle)
+    );
 
-    ESP_LOGI(TAG,"App start");
+    lcd_t lcd = {
+        .pcf8574 = &pcf8574_config
+    };
 
-    uint8_t data=0;
+    ESP_ERROR_CHECK(
+        lcd_init(&lcd, 16, 2)
+    );
 
-    while (true)
-    {
-        ESP_ERROR_CHECK(
-            pcf8574_write(
-                &pcf8574_config,
-                0x88
-            )
-        );
-
-        vTaskDelay(pdMS_TO_TICKS(10));
-
-        ESP_ERROR_CHECK(
-            pcf8574_read(
-                &pcf8574_config,
-                &data
-            )
-        );
-
-        vTaskDelay(pdMS_TO_TICKS(1000));
-
-        ESP_ERROR_CHECK(
-            pcf8574_write(
-                &pcf8574_config,
-                0xFF
-            )
-        );
-
-        vTaskDelay(pdMS_TO_TICKS(10));
-
-        ESP_ERROR_CHECK(
-            pcf8574_read(
-                &pcf8574_config,
-                &data
-            )
-        );
-
-        vTaskDelay(pdMS_TO_TICKS(1000));
-    }
-    
+    ESP_LOGI(TAG,"starting apps");
 }
