@@ -6,7 +6,7 @@
 #define LCD_RS_BIT (1<<0)
 #define LCD_RW_BIT (1<<1)
 #define LCD_E_BIT (1<<2)
-#define LCD_BL_BIT (1<<3)
+#define LCD_BL_BIT (1<<3)   //  0000_0100
 
 #define LCD_D4_BIT (1<<4)
 #define LCD_D5_BIT (1<<5)
@@ -236,5 +236,12 @@ esp_err_t lcd_init(
         lcd_send_command(lcd, lcd_entry_mode_set),
         TAG,
         "failed set entry mode"
+    );
+    // end of lcd init sequence
+
+    ESP_RETURN_ON_ERROR(
+        lcd_send_command(lcd, lcd->backlight),
+        TAG,
+        "failed display on"
     );
 }
