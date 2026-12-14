@@ -132,3 +132,11 @@ static esp_err_t lcd_send_command(
 ){
     return lcd_send_byte(lcd,command,0);
 }
+
+// send data to lcd
+static esp_err_t lcd_send_data(
+    lcd_t *lcd,
+    uint8_t data
+){
+    return lcd_send_byte(lcd,data,1);
+}
