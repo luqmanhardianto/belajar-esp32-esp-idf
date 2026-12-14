@@ -204,4 +204,14 @@ esp_err_t lcd_init(
         TAG,
         "failed set 4 bit interface"
     );
+
+    // config 4 bit interface with 2 row
+    uint8_t lcd_function_set_4bit_2row = lcd_function_set_4bit | 0x08;
+    
+    // function set 4 bit interface with specify number of display lines and character font
+    ESP_RETURN_ON_ERROR(
+        lcd_send_command(lcd, lcd_function_set_4bit_2row),
+        TAG,
+        "failed set 4 bit with 2 row config"
+    );
 }
