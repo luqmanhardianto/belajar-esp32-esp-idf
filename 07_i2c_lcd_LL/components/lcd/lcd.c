@@ -239,9 +239,12 @@ esp_err_t lcd_init(
     );
     // end of lcd init sequence
 
+    // enable on, display on
     ESP_RETURN_ON_ERROR(
         lcd_send_command(lcd, lcd->backlight),
         TAG,
         "failed display on"
     );
+
+    return ESP_OK;
 }
