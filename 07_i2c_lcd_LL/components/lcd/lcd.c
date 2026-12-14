@@ -103,3 +103,24 @@ static esp_err_t lcd_pulse_enable(
 
     return ESP_OK;
 }
+
+static esp_err_t lcd_send_byte(
+    lcd_t *lcd,
+    uint8_t data,
+    uint8_t rs
+){
+    // send upper nibble
+    ESP_RETURN_ON_ERROR(
+        lcd_write_nibble(lcd, data >> 4, rs),
+        TAG,
+        "failed to send upper nibble"
+    );
+
+    ESP_RETURN_ON_ERROR(
+        lcd_write_nibble(lcd,data & 0x0F, rs),
+        TAG,
+        "failed to send lower nibble"
+    );
+
+    return ESP_OK;
+}
