@@ -140,3 +140,23 @@ static esp_err_t lcd_send_data(
 ){
     return lcd_send_byte(lcd,data,1);
 }
+
+/* lcd init */
+esp_err_t lcd_init(
+    lcd_t *lcd,
+    uint8_t cols,
+    uint8_t rows
+){
+    // param check
+    if (lcd == NULL || lcd->pcf8574 || NULL || cols == 0 || rows == 0)
+    {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    // store lcd config
+    lcd->cols = cols;
+    lcd->rows = rows;
+
+    // enable backlight
+    lcd->backlight = LCD_BL_BIT;
+}
