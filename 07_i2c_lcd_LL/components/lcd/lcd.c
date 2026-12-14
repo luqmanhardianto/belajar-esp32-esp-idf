@@ -188,6 +188,16 @@ esp_err_t lcd_init(
     // wait 150 us
     esp_rom_delay_us(150);
 
+    // third command
+    ESP_RETURN_ON_ERROR(
+        lcd_write_nibble(lcd, lcd_init_command, 0),
+        TAG,
+        "failed init second command"
+    );
+
+    // wait 150 us
+    esp_rom_delay_us(150);
+
     // function set 4 bit interface
     ESP_RETURN_ON_ERROR(
         lcd_write_nibble(lcd, lcd_function_set_4bit, 0),
