@@ -15,6 +15,7 @@
 
 static const uint8_t lcd_init_command = 0x03;
 static const uint8_t lcd_function_set_4bit = 0x02;
+static const uint8_t lcd_display_off = 0x08;
 
 // private function declaration
 static esp_err_t lcd_write_nibble(
@@ -207,11 +208,18 @@ esp_err_t lcd_init(
 
     // config 4 bit interface with 2 row
     uint8_t lcd_function_set_4bit_2row = lcd_function_set_4bit | 0x08;
-    
+
     // function set 4 bit interface with specify number of display lines and character font
     ESP_RETURN_ON_ERROR(
         lcd_send_command(lcd, lcd_function_set_4bit_2row),
         TAG,
         "failed set 4 bit with 2 row config"
+    );
+
+    // display off
+    ESP_RETURN_ON_ERROR(
+        lcd_send_command(lcd, lcd_display_off),
+        TAG,
+        "failed set lcd display off"
     );
 }
