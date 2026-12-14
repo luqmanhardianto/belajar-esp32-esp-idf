@@ -14,6 +14,7 @@
 #define LCD_D7_BIT (1<<7)
 
 static const uint8_t lcd_init_command = 0x03;
+static const uint8_t lcd_function_set_4bit = 0x02;
 
 // private function declaration
 static esp_err_t lcd_write_nibble(
@@ -169,9 +170,9 @@ esp_err_t lcd_init(
 
     // first command
     ESP_RETURN_ON_ERROR(
-    lcd_send_byte(lcd, lcd_init_command, 0),
-    TAG,
-    "failed init first command"
+        lcd_write_nibble(lcd, lcd_init_command, 0),
+        TAG,
+        "failed init first command"
     );
 
     // wait 5 ms
@@ -179,7 +180,7 @@ esp_err_t lcd_init(
 
     // second command
     ESP_RETURN_ON_ERROR(
-        lcd_send_byte(lcd, lcd_init_command, 0),
+        lcd_write_nibble(lcd, lcd_init_command, 0),
         TAG,
         "failed init second command"
     );
@@ -187,9 +188,10 @@ esp_err_t lcd_init(
     // wait 150 us
     esp_rom_delay_us(150);
 
+    // function set 4 bit interface
     ESP_RETURN_ON_ERROR(
-        lcd_send_byte(lcd, lcd_init_command, 0),
+        lcd_write_nibble(lcd, lcd_function_set_4bit, 0),
         TAG,
-        "failed init third command"
+        "failed set 4 bit interface"
     );
 }
