@@ -13,6 +13,8 @@
 #define LCD_D6_BIT (1<<6)
 #define LCD_D7_BIT (1<<7)
 
+static const uint8_t lcd_init_command = 0x03;
+
 // private function declaration
 static esp_err_t lcd_write_nibble(
     lcd_t *lcd,
@@ -159,4 +161,35 @@ esp_err_t lcd_init(
 
     // enable backlight
     lcd->backlight = LCD_BL_BIT;
+
+    // lcd init sequence
+
+    // wait after power lcd stabilize 50ms
+    esp_rom_delay_us(50000); 
+
+    // first command
+    ESP_RETURN_ON_ERROR(
+    lcd_send_byte(lcd, lcd_init_command, 0),
+    TAG,
+    "failed init first command"
+    );
+
+    // wait 5 ms
+    esp_rom_delay_us(5000);
+
+    // second command
+    ESP_RETURN_ON_ERROR(
+        lcd_send_byte(lcd, lcd_init_command, 0),
+        TAG,
+        "failed init second command"
+    );
+
+    // wait 150 us
+    esp_rom_delay_us(150);
+
+    ESP_RETURN_ON_ERROR(
+        lcd_send_byte(lcd, lcd_init_command, 0),
+        TAG,
+        "failed init third command"
+    );
 }
