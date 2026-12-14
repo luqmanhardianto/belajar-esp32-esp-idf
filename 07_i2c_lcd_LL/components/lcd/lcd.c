@@ -13,10 +13,12 @@
 #define LCD_D6_BIT (1<<6)
 #define LCD_D7_BIT (1<<7)
 
-static const uint8_t lcd_init_command = 0x03;
-static const uint8_t lcd_function_set_4bit = 0x02;
-static const uint8_t lcd_display_off = 0x08;
-static const uint8_t lcd_display_clear = 0x01;
+// lcd command
+static const uint8_t lcd_init_command = 0x03;       //  0000_0011
+static const uint8_t lcd_function_set_4bit = 0x02;  //  0000_0010
+static const uint8_t lcd_display_off = 0x08;        //  0000_1000
+static const uint8_t lcd_display_clear = 0x01;      //  0000_0001
+static const uint8_t lcd_entry_mode_set = 0x06;     //  0000_0110
 
 // private function declaration
 static esp_err_t lcd_write_nibble(
@@ -229,5 +231,12 @@ esp_err_t lcd_init(
         lcd_send_command(lcd, lcd_display_clear),
         TAG,
         "failed set lcd display clear"
+    );
+
+    // lcd entry mode set
+    ESP_RETURN_ON_ERROR(
+        lcd_send_command(lcd, lcd_entry_mode_set),
+        TAG,
+        "failed set entry mode"
     );
 }
