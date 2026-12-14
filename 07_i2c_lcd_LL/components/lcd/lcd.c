@@ -16,6 +16,7 @@
 static const uint8_t lcd_init_command = 0x03;
 static const uint8_t lcd_function_set_4bit = 0x02;
 static const uint8_t lcd_display_off = 0x08;
+static const uint8_t lcd_display_clear = 0x01;
 
 // private function declaration
 static esp_err_t lcd_write_nibble(
@@ -221,5 +222,12 @@ esp_err_t lcd_init(
         lcd_send_command(lcd, lcd_display_off),
         TAG,
         "failed set lcd display off"
+    );
+
+    // display clear
+    ESP_RETURN_ON_ERROR(
+        lcd_send_command(lcd, lcd_display_clear),
+        TAG,
+        "failed set lcd display clear"
     );
 }
