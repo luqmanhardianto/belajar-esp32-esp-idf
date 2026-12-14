@@ -2,17 +2,6 @@
 #include "lcd.h"
 #include "esp_check.h"
 
-// lcd pin mapping
-#define LCD_RS_BIT (1<<0)
-#define LCD_RW_BIT (1<<1)
-#define LCD_E_BIT (1<<2)
-#define LCD_BL_BIT (1<<3)   //  0000_0100
-
-#define LCD_D4_BIT (1<<4)
-#define LCD_D5_BIT (1<<5)
-#define LCD_D6_BIT (1<<6)
-#define LCD_D7_BIT (1<<7)
-
 // lcd command
 static const uint8_t lcd_init_command = 0x03;           //  0000_0011
 static const uint8_t lcd_function_set_4bit = 0x02;      //  0000_0010
@@ -230,6 +219,9 @@ esp_err_t lcd_init(
         TAG,
         "failed set lcd display clear"
     );
+
+    // wait 2ms
+    esp_rom_delay_us(2000);
 
     // lcd entry mode set
     ESP_RETURN_ON_ERROR(

@@ -37,11 +37,15 @@ void app_main(void)
     );
 
     lcd_t lcd = {
-        .pcf8574 = &pcf8574_config
+        .pcf8574 = &pcf8574_config,
+        .cols = 16,
+        .rows = 2,
+        .backlight = LCD_BL_BIT,
+        .display_control = 0x0C
     };
 
     ESP_ERROR_CHECK(
-        lcd_init(&lcd, 16, 2)
+        lcd_init(&lcd, lcd.cols, lcd.rows)
     );
 
     ESP_LOGI(TAG,"starting apps");
