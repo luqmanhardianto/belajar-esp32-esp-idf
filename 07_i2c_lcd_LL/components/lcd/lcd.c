@@ -33,10 +33,10 @@ static esp_err_t lcd_send_command(
     uint8_t command
 );
 
-static esp_err_t lcd_send_data(
-    lcd_t *lcd,
-    uint8_t data
-);
+// static esp_err_t lcd_send_data(
+//     lcd_t *lcd,
+//     uint8_t data
+// );
 
 static const char *TAG="lcd";
 
@@ -131,12 +131,12 @@ static esp_err_t lcd_send_command(
 }
 
 // send data to lcd
-static esp_err_t lcd_send_data(
-    lcd_t *lcd,
-    uint8_t data
-){
-    return lcd_send_byte(lcd,data,1);
-}
+// static esp_err_t lcd_send_data(
+//     lcd_t *lcd,
+//     uint8_t data
+// ){
+//     return lcd_send_byte(lcd,data,1);
+// }
 
 /* lcd init */
 esp_err_t lcd_init(
@@ -145,17 +145,11 @@ esp_err_t lcd_init(
     uint8_t rows
 ){
     // param check
-    if (lcd == NULL || lcd->pcf8574 || NULL || cols == 0 || rows == 0)
+    ESP_LOGI(TAG,"check param init");
+    if (lcd == NULL || lcd->pcf8574 == NULL || cols == 0 || rows == 0)
     {
         return ESP_ERR_INVALID_ARG;
     }
-
-    // store lcd config
-    lcd->cols = cols;
-    lcd->rows = rows;
-
-    // enable backlight
-    lcd->backlight = LCD_BL_BIT;
 
     // lcd init sequence
 

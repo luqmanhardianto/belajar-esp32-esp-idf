@@ -44,6 +44,17 @@ void app_main(void)
         .display_control = 0x0C
     };
 
+    // check value lcd
+    ESP_LOGI(TAG,
+        "lcd:%p | pcf:%p | col:%u | row:%u | blt:%u | dsp:%u",
+    (void*)&lcd,
+    (void*)&lcd.pcf8574,
+    lcd.cols,
+    lcd.rows,
+    lcd.backlight,
+    lcd.display_control
+    );
+
     ESP_ERROR_CHECK(
         lcd_init(&lcd, lcd.cols, lcd.rows)
     );
