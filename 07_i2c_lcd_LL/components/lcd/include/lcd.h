@@ -22,9 +22,6 @@ typedef struct
 
     uint8_t cols;
     uint8_t rows;
-
-    uint8_t backlight;
-    uint8_t display_control;
 } lcd_t;
 
 

@@ -9,6 +9,7 @@ static const uint8_t lcd_function_set_4bit_2row = 0x28;  //  0010_1000
 static const uint8_t lcd_display_off = 0x08;            //  0000_1000
 static const uint8_t lcd_display_clear = 0x01;          //  0000_0001
 static const uint8_t lcd_entry_mode_set = 0x06;         //  0000_0110
+static const uint8_t lcd_display_control = 0x0C;        //  0000_1100
 
 // private function declaration
 static esp_err_t lcd_write_nibble(
@@ -56,7 +57,7 @@ static esp_err_t lcd_write_nibble(
     lcd->backlight - value of lcd backlight
     after all value calculate, combine it using OR operator
     */
-    uint8_t data = ((nibble&0x0F)<<4) | (rs ? LCD_RS_BIT:0) | lcd->backlight;
+    uint8_t data = ((nibble&0x0F)<<4) | (rs ? LCD_RS_BIT:0) | LCD_BL_BIT;
 
     // write nibble data
     ESP_RETURN_ON_ERROR(
@@ -157,6 +158,7 @@ esp_err_t lcd_init(
     esp_rom_delay_us(50000); 
 
     // first command
+    ESP_LOGI(TAG,"init %u",lcd_init_command);
     ESP_RETURN_ON_ERROR(
         lcd_write_nibble(lcd, lcd_init_command, 0),
         TAG,
@@ -167,6 +169,7 @@ esp_err_t lcd_init(
     esp_rom_delay_us(5000);
 
     // second command
+    ESP_LOGI(TAG,"init %u",lcd_init_command);
     ESP_RETURN_ON_ERROR(
         lcd_write_nibble(lcd, lcd_init_command, 0),
         TAG,
@@ -177,6 +180,7 @@ esp_err_t lcd_init(
     esp_rom_delay_us(150);
 
     // third command
+    ESP_LOGI(TAG,"init %u",lcd_init_command);
     ESP_RETURN_ON_ERROR(
         lcd_write_nibble(lcd, lcd_init_command, 0),
         TAG,
@@ -187,6 +191,7 @@ esp_err_t lcd_init(
     esp_rom_delay_us(150);
 
     // function set 4 bit interface
+    ESP_LOGI(TAG,"init %u",lcd_function_set_4bit);
     ESP_RETURN_ON_ERROR(
         lcd_write_nibble(lcd, lcd_function_set_4bit, 0),
         TAG,
@@ -194,6 +199,7 @@ esp_err_t lcd_init(
     );
 
     // function set 4 bit interface with specify number of display lines and character font
+    ESP_LOGI(TAG,"init %u",lcd_function_set_4bit_2row);
     ESP_RETURN_ON_ERROR(
         lcd_send_command(lcd, lcd_function_set_4bit_2row),
         TAG,
@@ -201,6 +207,7 @@ esp_err_t lcd_init(
     );
 
     // display off
+    ESP_LOGI(TAG,"init %u",lcd_display_off);
     ESP_RETURN_ON_ERROR(
         lcd_send_command(lcd, lcd_display_off),
         TAG,
@@ -208,6 +215,7 @@ esp_err_t lcd_init(
     );
 
     // display clear
+    ESP_LOGI(TAG,"init %u",lcd_display_clear);
     ESP_RETURN_ON_ERROR(
         lcd_send_command(lcd, lcd_display_clear),
         TAG,
@@ -218,6 +226,7 @@ esp_err_t lcd_init(
     esp_rom_delay_us(2000);
 
     // lcd entry mode set
+    ESP_LOGI(TAG,"init %u",lcd_entry_mode_set);
     ESP_RETURN_ON_ERROR(
         lcd_send_command(lcd, lcd_entry_mode_set),
         TAG,
@@ -226,8 +235,9 @@ esp_err_t lcd_init(
     // end of lcd init sequence
 
     // enable on, display on
+    ESP_LOGI(TAG,"init %u", lcd_display_control);
     ESP_RETURN_ON_ERROR(
-        lcd_send_command(lcd, lcd->backlight),
+        lcd_send_command(lcd, lcd_display_control),
         TAG,
         "failed display on"
     );
