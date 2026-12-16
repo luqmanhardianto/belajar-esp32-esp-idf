@@ -39,3 +39,8 @@ esp_err_t lcd_write_char(
     lcd_t *lcd,
     char character
 );
+
+esp_err_t lcd_write_string(
+    lcd_t *lcd,
+    const char *string
+);
