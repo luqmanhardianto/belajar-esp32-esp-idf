@@ -131,12 +131,12 @@ static esp_err_t lcd_send_command(
 }
 
 // send data to lcd
-// static esp_err_t lcd_send_data(
-//     lcd_t *lcd,
-//     uint8_t data
-// ){
-//     return lcd_send_byte(lcd,data,1);
-// }
+static esp_err_t lcd_send_data(
+    lcd_t *lcd,
+    uint8_t data
+){
+    return lcd_send_byte(lcd,data,1);
+}
 
 /* lcd init */
 esp_err_t lcd_init(
@@ -233,4 +233,17 @@ esp_err_t lcd_init(
     );
 
     return ESP_OK;
+}
+
+esp_err_t lcd_write_char(
+    lcd_t *lcd,
+    char character
+){
+    // param check
+    if (lcd == NULL)
+    {
+        return ESP_ERR_INVALID_ARG;
+    }
+    
+    return lcd_send_data(lcd, (uint8_t)character);
 }
