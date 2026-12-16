@@ -244,6 +244,31 @@ esp_err_t lcd_write_char(
     {
         return ESP_ERR_INVALID_ARG;
     }
-    
+
     return lcd_send_data(lcd, (uint8_t)character);
+}
+
+esp_err_t lcd_write_string(
+    lcd_t *lcd,
+    const char *string
+){
+    // param check
+    if (lcd == NULL || string == NULL)
+    {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    while (*string)
+    {
+        esp_err_t ret = lcd_write_char(lcd, *string);
+
+        if (ret != ESP_OK)
+        {
+            return ret;
+        }
+
+        string++;
+    }
+    
+    return ESP_OK;
 }
