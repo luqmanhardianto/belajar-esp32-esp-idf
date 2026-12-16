@@ -34,3 +34,8 @@ esp_err_t lcd_init(
     uint8_t cols,
     uint8_t rows
 );
+
+esp_err_t lcd_write_char(
+    lcd_t *lcd,
+    char character
+);
