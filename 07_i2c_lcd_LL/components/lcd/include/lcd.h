@@ -15,6 +15,11 @@
 #define LCD_D6_BIT (1<<6)
 #define LCD_D7_BIT (1<<7)
 
+/*
+datasheet lcd1602
+https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5773/CN0295D%20other%20related%20document.pdf
+*/
+
 // lcd configuration
 typedef struct
 {
