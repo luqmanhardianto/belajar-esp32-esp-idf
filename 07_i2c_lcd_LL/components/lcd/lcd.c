@@ -257,6 +257,22 @@ esp_err_t lcd_screen_clear(
     return ESP_OK;
 }
 
+esp_err_t lcd_set_cursor(
+    lcd_t *lcd,
+    uint8_t col,
+    uint8_t row
+){
+    // param check
+    if (lcd == NULL || col >= lcd->cols || row >= lcd->rows)
+    {
+        return ESP_ERR_INVALID_ARG;
+    }
+    
+    uint8_t DDRAM_address = row_offset[row] + col;
+
+    return lcd_send_command(lcd, lcd_set_ddram_address | DDRAM_address);
+}
+
 esp_err_t lcd_write_char(
     lcd_t *lcd,
     char character

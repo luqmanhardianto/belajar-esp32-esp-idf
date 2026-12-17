@@ -25,6 +25,12 @@ esp_err_t lcd_screen_clear(
     lcd_t *lcd
 );
 
+esp_err_t lcd_set_cursor(
+    lcd_t *lcd,
+    uint8_t col,
+    uint8_t row
+);
+
 esp_err_t lcd_write_char(
     lcd_t *lcd,
     char character

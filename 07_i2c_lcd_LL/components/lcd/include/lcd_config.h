@@ -17,6 +17,7 @@ static const uint8_t lcd_function_set_4bit = 0x02;         //  0000_0010
 static const uint8_t lcd_function_set_4bit_2row = 0x28;    //  0010_1000
 static const uint8_t lcd_display_clear = 0x01;             //  0000_0001
 static const uint8_t lcd_entry_mode_set = 0x06;            //  0000_0110
+
 const typedef  enum : uint8_t {
     CMD_ALL_OFF = 0x08,                 //  0000_1000   all off
     CMD_DISPLAY = (0x08 | 0x04),        //  0000_1100   display on
@@ -28,7 +29,9 @@ const typedef  enum : uint8_t {
     CMD_CURSOR_BLINK = (0x08 | 0x03),   //  0000_1011   cursor, blinking cursor on
 } lcd_display_control;
 
-static const uint8_t row_offset[]= {
+const uint8_t lcd_set_ddram_address = 0x80;     //  1000_000    set CGRAM address in address counter
+
+const uint8_t row_offset[]= {
     0x00,
     0x40,
 };
