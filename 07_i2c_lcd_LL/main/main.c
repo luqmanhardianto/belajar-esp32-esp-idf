@@ -54,6 +54,12 @@ void app_main(void)
         lcd_write_string(&lcd,character)
     );
 
+    ESP_ERROR_CHECK(
+        lcd_screen_clear(&lcd)
+    );
+
+    esp_rom_delay_us(1000000);
+
     char capital[] = "NOTE";
 
     ESP_ERROR_CHECK(
