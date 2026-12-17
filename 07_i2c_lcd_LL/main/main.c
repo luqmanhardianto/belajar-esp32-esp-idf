@@ -63,6 +63,10 @@ void app_main(void)
     char capital[] = "NOTE";
 
     ESP_ERROR_CHECK(
+        lcd_set_cursor(&lcd, 0,1)
+    );
+
+    ESP_ERROR_CHECK(
         lcd_write_string(&lcd,capital)
     );
 }
