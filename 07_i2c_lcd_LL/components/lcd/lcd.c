@@ -199,11 +199,11 @@ esp_err_t lcd_init(
     );
 
     // display off
-    ESP_LOGI(TAG,"init %u",lcd_display_off);
+    ESP_LOGI(TAG,"init %u",CMD_ALL_OFF);
     ESP_RETURN_ON_ERROR(
-        lcd_send_command(lcd, lcd_display_off),
+        lcd_send_command(lcd, CMD_ALL_OFF),
         TAG,
-        "failed set lcd display off"
+        "failed set lcd display control all off"
     );
 
     // display clear
@@ -227,9 +227,9 @@ esp_err_t lcd_init(
     // end of lcd init sequence
 
     // enable on, display on
-    ESP_LOGI(TAG,"init %u", lcd_display_control);
+    ESP_LOGI(TAG,"init %u", CMD_DISPLAY);
     ESP_RETURN_ON_ERROR(
-        lcd_send_command(lcd, lcd_display_control),
+        lcd_send_command(lcd, CMD_DISPLAY),
         TAG,
         "failed display on"
     );
