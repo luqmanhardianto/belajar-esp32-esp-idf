@@ -3,6 +3,11 @@
 #include <driver/i2c_master.h>
 #include <esp_err.h>
 
+/*
+datasheet pcf8574
+https://www.ti.com/lit/ds/symlink/pcf8574.pdf
+*/
+
 #define PCF8574_DEFAULT_ADDR 0x27
 
 typedef struct 
