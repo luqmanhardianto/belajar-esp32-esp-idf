@@ -48,7 +48,15 @@ void app_main(void)
 
     ESP_LOGI(TAG,"starting apps");
 
+    char character[] = "note";
+
     ESP_ERROR_CHECK(
-        lcd_write_string(&lcd,"a")
+        lcd_write_string(&lcd,character)
+    );
+
+    char capital[] = "NOTE";
+
+    ESP_ERROR_CHECK(
+        lcd_write_string(&lcd,capital)
     );
 }
