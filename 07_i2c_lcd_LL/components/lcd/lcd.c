@@ -245,6 +245,26 @@ esp_err_t lcd_init(
     return ESP_OK;
 }
 
+esp_err_t lcd_screen_clear(
+    lcd_t *lcd
+){
+    // param check
+    if (lcd == NULL)
+    {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    // screen clear command
+    ESP_LOGI(TAG,"%u", lcd_display_clear);
+    ESP_RETURN_ON_ERROR(
+        lcd_send_command(lcd, lcd_display_clear),
+        TAG,
+        "failed screen clear"
+    );
+
+    return ESP_OK;
+}
+
 esp_err_t lcd_write_char(
     lcd_t *lcd,
     char character
