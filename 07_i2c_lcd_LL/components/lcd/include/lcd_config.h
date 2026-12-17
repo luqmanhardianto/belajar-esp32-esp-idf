@@ -17,7 +17,7 @@ static const uint8_t lcd_function_set_4bit = 0x02;         //  0000_0010
 static const uint8_t lcd_function_set_4bit_2row = 0x28;    //  0010_1000
 static const uint8_t lcd_display_clear = 0x01;             //  0000_0001
 static const uint8_t lcd_entry_mode_set = 0x06;            //  0000_0110
-typedef  enum : uint8_t {
+const typedef  enum : uint8_t {
     CMD_ALL_OFF = 0x08,                 //  0000_1000   all off
     CMD_DISPLAY = (0x08 | 0x04),        //  0000_1100   display on
     CMD_CURSOR = (0x08 | 0x02),         //  0000_1010   cursor on
@@ -30,5 +30,5 @@ typedef  enum : uint8_t {
 
 static const uint8_t row_offset[]= {
     0x00,
-    0x40
+    0x40,
 };
