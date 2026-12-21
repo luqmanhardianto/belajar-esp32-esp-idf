@@ -5,9 +5,14 @@
 
 #include <driver/gpio.h>
 
+#include <esp_log.h>
+
 // gpio config
 const uint8_t button_gpio = GPIO_NUM_2;
 const uint8_t led_gpio = GPIO_NUM_4;
+
+// tag log
+const unsigned char *TAG = "main";
 
 // func for button read task
 void button_read(void *pvParameters){
@@ -18,6 +23,16 @@ void button_read(void *pvParameters){
         // read button state
         // high is pressed
         button_state = gpio_get_level(button_gpio);
+
+        // button is pressed
+        if (button_state == 1)
+        {
+            ESP_LOGI(
+                TAG,
+                "button state: %d", button_state
+            );
+        }
+        
 
         // read every 50ms - blocking
         vTaskDelay(pdMS_TO_TICKS(50));
@@ -76,4 +91,5 @@ void app_main(void)
     // config led_gpio
     gpio_config(&led_config);
 
+    button_task();
 }
