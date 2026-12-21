@@ -24,4 +24,16 @@ void app_main(void)
     // config button gpio pin
     gpio_config(&button_config);
 
+    // set config led_gpio
+    const gpio_config_t led_config = {
+        .pin_bit_mask = (1 << led_gpio),
+        .mode = GPIO_MODE_OUTPUT,
+    };
+
+    // set led_gpio direction
+    gpio_set_direction(led_gpio, GPIO_MODE_OUTPUT);
+
+    // config led_gpio
+    gpio_config(&led_config);
+
 }
