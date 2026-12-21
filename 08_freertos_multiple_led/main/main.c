@@ -12,10 +12,14 @@ const uint8_t button_gpio = GPIO_NUM_2;
 const uint8_t led_gpio = GPIO_NUM_4;
 
 // tag log
-const unsigned char *TAG = "main";
+const char *TAG = "main";
 
 // func for button read task
 void button_read(void *pvParameters){
+        ESP_LOGI(
+                TAG,
+                " button_read"
+            );
     uint8_t button_state;
 
     while (1)
@@ -42,6 +46,10 @@ void button_read(void *pvParameters){
 
 // function create button read task - running at core 1, priority 5
 void button_task(void){
+    ESP_LOGI(
+                TAG,
+                " button_task"
+            );
     static uint8_t ucParameterToPass;
     TaskHandle_t xHandle = NULL;
 
@@ -56,12 +64,6 @@ void button_task(void){
     );
 
     configASSERT(xHandle);
-
-    if (xHandle != NULL)
-    {
-        vTaskDelete(xHandle);
-    }
-    
 }
 
 void app_main(void)
