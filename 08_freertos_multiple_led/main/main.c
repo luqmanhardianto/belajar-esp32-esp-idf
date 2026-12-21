@@ -10,7 +10,7 @@ const uint8_t button_gpio = GPIO_NUM_2;
 const uint8_t led_gpio = GPIO_NUM_4;
 
 // func for button read task
-void button_task(void *pvParameters){
+void button_read(void *pvParameters){
     uint8_t button_state;
 
     while (1)
@@ -21,6 +21,30 @@ void button_task(void *pvParameters){
 
         // read every 50ms - blocking
         vTaskDelay(pdMS_TO_TICKS(50));
+    }
+
+}
+
+// function create button read task - running at core 1, priority 5
+void button_task(void){
+    static uint8_t ucParameterToPass;
+    TaskHandle_t xHandle = NULL;
+
+    xTaskCreatePinnedToCore(
+        button_read,
+        "button read task",
+        2048,
+        &ucParameterToPass,
+        5,
+        &xHandle,
+        1
+    );
+
+    configASSERT(xHandle);
+
+    if (xHandle != NULL)
+    {
+        vTaskDelete(xHandle);
     }
     
 }
