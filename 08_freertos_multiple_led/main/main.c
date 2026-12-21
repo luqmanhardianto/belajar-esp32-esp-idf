@@ -9,6 +9,22 @@
 const uint8_t button_gpio = GPIO_NUM_2;
 const uint8_t led_gpio = GPIO_NUM_4;
 
+// func for button read task
+void button_task(void *pvParameters){
+    uint8_t button_state;
+
+    while (1)
+    {
+        // read button state
+        // high is pressed
+        button_state = gpio_get_level(button_gpio);
+
+        // read every 50ms - blocking
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+    
+}
+
 void app_main(void)
 {
     // config button gpio pin
