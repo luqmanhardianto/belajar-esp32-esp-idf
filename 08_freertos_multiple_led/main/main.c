@@ -9,7 +9,7 @@
 
 // gpio config
 const uint8_t button_gpio = GPIO_NUM_2;
-const uint8_t led_gpio = GPIO_NUM_4;
+const uint64_t led_gpio = GPIO_NUM_45;
 
 // tag log
 const char *TAG = "main";
@@ -125,7 +125,7 @@ void app_main(void)
 
     // set config led_gpio
     const gpio_config_t led_config = {
-        .pin_bit_mask = (1 << led_gpio),
+        .pin_bit_mask = (1ULL << led_gpio),
         .mode = GPIO_MODE_OUTPUT,
     };
 
