@@ -66,6 +66,48 @@ void button_task(void){
     configASSERT(xHandle);
 }
 
+void led_toggle(void *pvParameters){
+    ESP_LOGI(
+                TAG,
+                " led_toggle"
+            );
+
+    uint8_t led_state = false;
+
+    while (1)
+    {
+        gpio_set_level(led_gpio, !led_state);
+        ESP_LOGI(
+                TAG,
+                "led state:%d",!led_state
+            );
+        vTaskDelay(pdMS_TO_TICKS(500));
+        led_state = !led_state;
+    }
+    
+}
+
+// create led task - priority 5 - core 0
+void led_task(void){
+    ESP_LOGI(
+                TAG,
+                " led_task"
+            );
+    static uint8_t ucParameterToPass;
+    TaskHandle_t xHandle = NULL;
+
+    xTaskCreatePinnedToCore(
+        led_toggle,
+        "led_task",
+        2048,
+        &ucParameterToPass,
+        5,
+        &xHandle,
+        0
+    );
+    configASSERT(xHandle);
+}
+
 void app_main(void)
 {
     // config button gpio pin
@@ -94,4 +136,5 @@ void app_main(void)
     gpio_config(&led_config);
 
     button_task();
+    led_task();
 }
