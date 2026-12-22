@@ -7,6 +7,12 @@
 
 #include <esp_log.h>
 
+/*
+board           : esp32-s3 nano
+product desc    : https://docs.waveshare.com/ESP32-S3-Nano
+schematic board : https://files.waveshare.com/wiki/ESP32-S3-Nano/ESP32-S3-Nano-Schematic.pdf 
+*/
+
 // gpio config
 const uint8_t button_gpio = GPIO_NUM_2;
 
@@ -80,7 +86,7 @@ void led_toggle(void *pvParameters){
     while (1)
     {
         gpio_set_level(red_led_gpio,!led_state);
-        gpio_set_level(green_led_gpio, !led_state);
+        gpio_set_level(green_led_gpio, led_state);
         gpio_set_direction(blue_led_gpio, !led_state);
         ESP_LOGI(
                 TAG,
