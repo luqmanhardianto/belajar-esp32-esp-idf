@@ -9,7 +9,10 @@
 
 // gpio config
 const uint8_t button_gpio = GPIO_NUM_2;
-const uint64_t led_gpio = GPIO_NUM_45;
+
+const uint64_t blue_led_gpio = GPIO_NUM_45;
+const uint64_t red_led_gpio = GPIO_NUM_46;
+const uint64_t green_led_gpio = GPIO_NUM_0;
 
 // tag log
 const char *TAG = "main";
@@ -76,7 +79,9 @@ void led_toggle(void *pvParameters){
 
     while (1)
     {
-        gpio_set_level(led_gpio, !led_state);
+        gpio_set_level(red_led_gpio,!led_state);
+        gpio_set_level(green_led_gpio, !led_state);
+        gpio_set_direction(blue_led_gpio, !led_state);
         ESP_LOGI(
                 TAG,
                 "led state:%d",!led_state
@@ -124,16 +129,34 @@ void app_main(void)
     gpio_config(&button_config);
 
     // set config led_gpio
-    const gpio_config_t led_config = {
-        .pin_bit_mask = (1ULL << led_gpio),
+    const gpio_config_t red_led_config = {
+        .pin_bit_mask = (1ULL < red_led_gpio),
+        .mode = GPIO_MODE_OUTPUT
+    };
+
+    const gpio_config_t green_led_config= {
+        .pin_bit_mask = (1ULL < green_led_gpio),
+        .mode = GPIO_MODE_OUTPUT
+    };
+
+    const gpio_config_t blue_led_config = {
+        .pin_bit_mask = (1ULL << blue_led_gpio),
         .mode = GPIO_MODE_OUTPUT,
     };
 
     // set led_gpio direction
-    gpio_set_direction(led_gpio, GPIO_MODE_OUTPUT);
+    gpio_set_direction(red_led_gpio, GPIO_MODE_OUTPUT);
+    gpio_set_direction(green_led_gpio, GPIO_MODE_OUTPUT);
+    gpio_set_direction(blue_led_gpio, GPIO_MODE_OUTPUT);
 
     // config led_gpio
-    gpio_config(&led_config);
+    gpio_config(&red_led_config);
+    gpio_config(&green_led_config);
+    gpio_config(&blue_led_config);
+
+    gpio_set_level(red_led_gpio, false);
+    gpio_set_level(green_led_gpio, false);
+    gpio_set_level(blue_led_gpio, false);
 
     button_task();
     led_task();
