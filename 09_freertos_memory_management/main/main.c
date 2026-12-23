@@ -17,10 +17,22 @@ documentation board : https://www.waveshare.com/wiki/ESP32-S3-Nano
 gpio config mapping led r / g / b
 */
 const uint64_t red_led_gpio = GPIO_NUM_46;
-const uint8_t green_led_gpio = GPIO_NUM_0;
+const uint64_t green_led_gpio = GPIO_NUM_0;
 const uint64_t blue_led_gpio = GPIO_NUM_45;
 
 void app_main(void)
 {
+    // red led config
+    const gpio_config_t red_led_config = {
+        .pin_bit_mask = (1ULL << red_led_gpio),
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE
+    };
+
+    // apply config to set red led gpio as output
+    gpio_config(&red_led_config);
+
 
 }
