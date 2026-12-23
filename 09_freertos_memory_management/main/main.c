@@ -34,5 +34,17 @@ void app_main(void)
     // apply config to set red led gpio as output
     gpio_config(&red_led_config);
 
+    // green led config
+    const gpio_config_t green_led_config = {
+        .pin_bit_mask = (1ULL << green_led_gpio),
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE
+    };
+
+    // apply config to set green led gpio as output
+    gpio_config(&green_led_config);
+
 
 }
