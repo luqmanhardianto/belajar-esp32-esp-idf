@@ -58,5 +58,9 @@ void app_main(void)
     // apply config to set blue_led_gpio as output
     gpio_config(&blue_led_config);
 
+    // default state is turn off (active low)
+    gpio_set_level(red_led_gpio, 1);    //  red led off
+    gpio_set_level(green_led_gpio, 1);  //  green led off
+    gpio_set_level(blue_led_gpio, 1);   //  blue led off
 
 }
