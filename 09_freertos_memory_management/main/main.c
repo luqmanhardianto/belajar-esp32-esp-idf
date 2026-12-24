@@ -107,6 +107,22 @@ void v_blue_led_blink(void *pvParameters){
     }
 }
 
+// create blue led blink task
+void v_task_blue_blink(void){
+    uint8_t ucParameterToPass;
+    TaskHandle_t xHandle = NULL;
+
+    xTaskCreatePinnedToCore(
+        v_blue_led_blink,   // blue blink func
+        "blue led blink",   // task name
+        two_k_bytes,        // stack size
+        &ucParameterToPass, // pointer param
+        1,                  // priority low 0 - 24 high
+        xHandle,            // task control block
+        zero_core_id        // core id
+    );
+}
+
 void app_main(void)
 {
     // red led config
@@ -160,5 +176,6 @@ void app_main(void)
 
     v_task_red_blink();
     v_task_green_blink();
+    v_task_blue_blink();
 
 }
