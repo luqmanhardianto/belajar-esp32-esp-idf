@@ -24,11 +24,7 @@ const uint64_t blue_led_gpio = GPIO_NUM_45;
 const char *TAG = "main";
 
 // stack size init
-const uint32_t one_k_bytes = 1024;
 const uint32_t two_k_bytes = 2048;
-
-// optimum stack size
-const uint32_t u_stack_size_red_blink = 1090;
 
 // core
 const BaseType_t zero_core_id = 0;
@@ -36,29 +32,27 @@ const BaseType_t one_core_id = 1;
 
 
 // create red led blink task, blinking red led in every 500 tick ms
-void v_red_led_blink(void *pvParameters){
+void v_red_blink(void *pvParameters){
     while (1)
     {
-        /* code */
-        gpio_set_level(red_led_gpio, 0);    // turn on red led
-        vTaskDelay(pdMS_TO_TICKS(500));     // delay block 500 tick
-        gpio_set_level(red_led_gpio, 1);    // turn off red led
-        vTaskDelay(pdMS_TO_TICKS(500));     // delay block 500 tick
+        gpio_set_level(red_led_gpio, 0);    // turn on led
+        vTaskDelay(pdMS_TO_TICKS(500));     // delay 500 ms
+        gpio_set_level(red_led_gpio, 1);    // turn off led
+        vTaskDelay(pdMS_TO_TICKS(500));     // delay 500 ms
 
-        UBaseType_t high_water = uxTaskGetStackHighWaterMark(NULL);
-        ESP_LOGI(TAG,"high water:%d (bytes)",high_water);
+        ESP_LOGI(TAG,"red free:%d bytes", uxTaskGetStackHighWaterMark(NULL));
     }
 }
 
 // create task
-void v_task_red_led_blink(void){
+void v_task_red_blink(void){
     static uint8_t ucParameterToPass;
     TaskHandle_t xHandle = NULL;
 
     xTaskCreatePinnedToCore(
-        v_red_led_blink,        // func task is running
+        v_red_blink,        // func task is running
         "red_led_blink",        // task name
-        u_stack_size_red_blink,            // size of task
+        1092,            // size of task
         &ucParameterToPass,     // parameter task
         1,                      // priority low - high | 0 - 24
         &xHandle,                // task handler
@@ -73,12 +67,12 @@ void v_task_red_led_blink(void){
 void v_green_led_blink(void *pvparameters){
     while (1)
     {
-    gpio_set_level(green_led_gpio, 0);  // turn on led
-    vTaskDelay(pdMS_TO_TICKS(1000));    // delay 1000
-    gpio_set_level(green_led_gpio,1);   // turn off led
-    vTaskDelay(pdMS_TO_TICKS(1000));
+        gpio_set_level(green_led_gpio, 0);  // turn on led
+        vTaskDelay(pdMS_TO_TICKS(1000));    // delay 1000
+        gpio_set_level(green_led_gpio,1);   // turn off led
+        vTaskDelay(pdMS_TO_TICKS(1000));    // delay 1000
 
-    ESP_LOGI(TAG,"green watermark:%d bytes", uxTaskGetStackHighWaterMark(NULL));
+        ESP_LOGI(TAG,"green free:%d bytes", uxTaskGetStackHighWaterMark(NULL));
     }
 }
 
@@ -95,6 +89,8 @@ void v_task_green_blink(void){
         &xHandle,           // task control block / task handler
         zero_core_id        // what core is running or core id
     );
+
+    configASSERT(xHandle);
 }
 
 void app_main(void)
@@ -148,7 +144,7 @@ void app_main(void)
 
     ESP_LOGI(TAG,"all led turn off");
 
-    v_task_red_led_blink();
+    v_task_red_blink();
     v_task_green_blink();
 
 }
