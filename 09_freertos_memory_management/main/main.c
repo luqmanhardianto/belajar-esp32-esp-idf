@@ -44,7 +44,7 @@ void v_red_blink(void *pvParameters){
     }
 }
 
-// create task
+// create red task
 void v_task_red_blink(void){
     static uint8_t ucParameterToPass;
     TaskHandle_t xHandle = NULL;
@@ -76,6 +76,7 @@ void v_green_led_blink(void *pvparameters){
     }
 }
 
+//  create green task
 void v_task_green_blink(void){
     static uint8_t ucParameterTopass;
     TaskHandle_t xHandle =NULL;
@@ -91,6 +92,19 @@ void v_task_green_blink(void){
     );
 
     configASSERT(xHandle);
+}
+
+// func blue led blink every 2 sec
+void v_blue_led_blink(void *pvParameters){
+    while (1)
+    {
+        gpio_set_level(blue_led_gpio, 0);   // turn on led
+        vTaskDelay(pdMS_TO_TICKS(2000));    // delay 2000
+        gpio_set_level(blue_led_gpio, 1);   // turn off led
+        vTaskDelay(pdMS_TO_TICKS(2000));    // delay 2000
+
+        ESP_LOGI(TAG,"blue free:%d bytes", uxTaskGetStackHighWaterMark(NULL));
+    }
 }
 
 void app_main(void)
