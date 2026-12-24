@@ -115,10 +115,10 @@ void v_task_blue_blink(void){
     xTaskCreatePinnedToCore(
         v_blue_led_blink,   // blue blink func
         "blue led blink",   // task name
-        two_k_bytes,        // stack size
+        1092,        // stack size
         &ucParameterToPass, // pointer param
         1,                  // priority low 0 - 24 high
-        xHandle,            // task control block
+        &xHandle,            // task control block
         zero_core_id        // core id
     );
 }
