@@ -32,6 +32,9 @@ void vTask_red_led_blink(void *pvParameters){
         vTaskDelay(pdMS_TO_TICKS(500));     // delay block 500 tick
         gpio_set_level(red_led_gpio, 1);    // turn off red led
         vTaskDelay(pdMS_TO_TICKS(500));     // delay block 500 tick
+
+        UBaseType_t high_water = uxTaskGetStackHighWaterMark(NULL);
+        ESP_LOGI(TAG,"high water:%d (bytes)",high_water);
     }
 }
 
