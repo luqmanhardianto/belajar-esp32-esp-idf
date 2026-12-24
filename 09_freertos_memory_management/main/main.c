@@ -1,8 +1,5 @@
 #include <stdio.h>
 
-#include <freertos/task.h>
-#include <freertos/FreeRTOS.h>
-
 #include <esp_log.h>
 
 #include <driver/gpio.h>
@@ -20,6 +17,10 @@ const uint64_t red_led_gpio = GPIO_NUM_46;
 const uint64_t green_led_gpio = GPIO_NUM_0;
 const uint64_t blue_led_gpio = GPIO_NUM_45;
 
+// tag
+const char *TAG = "main";
+
+
 void app_main(void)
 {
     // red led config
@@ -33,6 +34,8 @@ void app_main(void)
 
     // apply config to set red led gpio as output
     gpio_config(&red_led_config);
+
+    ESP_LOGI(TAG,"red led config");
 
     // green led config
     const gpio_config_t green_led_config = {
