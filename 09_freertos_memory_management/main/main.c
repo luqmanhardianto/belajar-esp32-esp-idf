@@ -23,8 +23,17 @@ const uint64_t blue_led_gpio = GPIO_NUM_45;
 // tag
 const char *TAG = "main";
 
+// stack size init
+const uint32_t one_k_bytes = 1024;
+const uint32_t two_k_bytes = 2048;
+
+// core
+const BaseType_t zero_core_id = 0;
+const BaseType_t one_core_id = 1;
+
+
 // create red led blink task, blinking red led in every 500 tick ms
-void vTask_red_led_blink(void *pvParameters){
+void v_red_led_blink(void *pvParameters){
     while (1)
     {
         /* code */
@@ -36,6 +45,24 @@ void vTask_red_led_blink(void *pvParameters){
         UBaseType_t high_water = uxTaskGetStackHighWaterMark(NULL);
         ESP_LOGI(TAG,"high water:%d (bytes)",high_water);
     }
+}
+
+// create task
+void v_task_red_led_blink(void){
+    static uint8_t ucParameterToPass;
+    TaskHandle_t xHandle = NULL;
+
+    xTaskCreatePinnedToCore(
+        v_red_led_blink,        // func task is running
+        "red_led_blink",        // task name
+        two_k_bytes,            // size of task
+        &ucParameterToPass,     // parameter task
+        1,                      // priority low - high | 0 - 24
+        xHandle,                // task handler
+        zero_core_id            // core id
+    );
+
+    configASSERT(xHandle);
 }
 
 
