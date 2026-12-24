@@ -1,5 +1,8 @@
 #include <stdio.h>
 
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+
 #include <esp_log.h>
 
 #include <driver/gpio.h>
@@ -19,6 +22,18 @@ const uint64_t blue_led_gpio = GPIO_NUM_45;
 
 // tag
 const char *TAG = "main";
+
+// create red led blink task, blinking red led in every 500 tick ms
+void vTask_red_led_blink(void *pvParameters){
+    while (1)
+    {
+        /* code */
+        gpio_set_level(red_led_gpio, 0);    // turn on red led
+        vTaskDelay(pdMS_TO_TICKS(500));     // delay block 500 tick
+        gpio_set_level(red_led_gpio, 1);    // turn off red led
+        vTaskDelay(pdMS_TO_TICKS(500));     // delay block 500 tick
+    }
+}
 
 
 void app_main(void)
@@ -49,6 +64,8 @@ void app_main(void)
     // apply config to set green led gpio as output
     gpio_config(&green_led_config);
 
+    ESP_LOGI(TAG,"green led config");
+
     // blue led config
     const gpio_config_t blue_led_config = {
         .pin_bit_mask = (1ULL << blue_led_gpio),
@@ -61,9 +78,13 @@ void app_main(void)
     // apply config to set blue_led_gpio as output
     gpio_config(&blue_led_config);
 
+    ESP_LOGI(TAG,"blue led config");
+
     // default state is turn off (active low)
     gpio_set_level(red_led_gpio, 1);    //  red led off
     gpio_set_level(green_led_gpio, 1);  //  green led off
     gpio_set_level(blue_led_gpio, 1);   //  blue led off
+
+    ESP_LOGI(TAG,"all led turn off");
 
 }
