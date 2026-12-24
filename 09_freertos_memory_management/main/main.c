@@ -27,6 +27,9 @@ const char *TAG = "main";
 const uint32_t one_k_bytes = 1024;
 const uint32_t two_k_bytes = 2048;
 
+// optimum stack size
+const uint32_t u_stack_size_red_blink = 1090;
+
 // core
 const BaseType_t zero_core_id = 0;
 const BaseType_t one_core_id = 1;
@@ -55,16 +58,44 @@ void v_task_red_led_blink(void){
     xTaskCreatePinnedToCore(
         v_red_led_blink,        // func task is running
         "red_led_blink",        // task name
-        two_k_bytes,            // size of task
+        u_stack_size_red_blink,            // size of task
         &ucParameterToPass,     // parameter task
         1,                      // priority low - high | 0 - 24
-        xHandle,                // task handler
+        &xHandle,                // task handler
         zero_core_id            // core id
     );
 
     configASSERT(xHandle);
 }
 
+
+// green led blink every 1000 tick ms
+void v_green_led_blink(void *pvparameters){
+    while (1)
+    {
+    gpio_set_level(green_led_gpio, 0);  // turn on led
+    vTaskDelay(pdMS_TO_TICKS(1000));    // delay 1000
+    gpio_set_level(green_led_gpio,1);   // turn off led
+    vTaskDelay(pdMS_TO_TICKS(1000));
+
+    ESP_LOGI(TAG,"green watermark:%d bytes", uxTaskGetStackHighWaterMark(NULL));
+    }
+}
+
+void v_task_green_blink(void){
+    static uint8_t ucParameterTopass;
+    TaskHandle_t xHandle =NULL;
+
+    xTaskCreatePinnedToCore(
+        v_green_led_blink,  // FUNC TASK IS RUNNIGN
+        "green led blink",  // name task
+        1092,        // stack size
+        &ucParameterTopass, // param to pass
+        1,                  // priority
+        &xHandle,           // task control block / task handler
+        zero_core_id        // what core is running or core id
+    );
+}
 
 void app_main(void)
 {
@@ -116,5 +147,8 @@ void app_main(void)
     gpio_set_level(blue_led_gpio, 1);   //  blue led off
 
     ESP_LOGI(TAG,"all led turn off");
+
+    v_task_red_led_blink();
+    v_task_green_blink();
 
 }
