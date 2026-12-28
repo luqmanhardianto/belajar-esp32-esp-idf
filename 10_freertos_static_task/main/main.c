@@ -34,6 +34,16 @@ void red_blink(void *param){
     }
 }
 
+void task_monitor(void *param){
+    char buffer[80];    // 40 bytes / task
+    for (;;)
+    {
+        /* code */
+        vTaskList()
+    }
+    
+}
+
 void task_red_blink(void){
     TaskHandle_t xHandle = NULL;
 
