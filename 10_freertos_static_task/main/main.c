@@ -91,9 +91,13 @@ static void ledBlinkTask(void *pvParameters){
 }
 
 esp_err_t led_init(void){
-    const led_task_config_t *cfg = &led_task_config;
 
-    // check gpio pin is valid
+    for (size_t i = 0; i < LED_ID_COUNT; i++)
+    {
+        // create read only pointer variable for read data from led_task_config
+        const led_task_config_t *cfg = &led_task_config[i];
+
+        // check gpio pin is valid
     if (!GPIO_IS_VALID_OUTPUT_GPIO(cfg->gpio_pin))
     {
         return ESP_ERR_INVALID_ARG;
@@ -121,20 +125,22 @@ esp_err_t led_init(void){
     }
 
     // create static task
-    s_led_handles = xTaskCreateStaticPinnedToCore(
+    s_led_handles[i] = xTaskCreateStaticPinnedToCore(
         ledBlinkTask,   // task function
         cfg->taskName,  // task name
         stack_size,     // task stack size
         (void*)cfg,     // pointer parameter pass to task function
         task_priority,  // task priority
-        s_led_stack,    // array to use in task
-        &s_led_tcb,     // task control block
+        s_led_stack[i],    // array to use in task
+        &s_led_tcb[i],     // task control block
         cfg->core_id    // core id
     );
 
-    if (s_led_handles == NULL)
+    if (s_led_handles[i] == NULL)
     {
         return ESP_ERR_NO_MEM;
+    }
+
     }
 
     return ESP_OK;
