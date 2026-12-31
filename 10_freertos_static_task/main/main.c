@@ -1,70 +1,145 @@
 #include <stdio.h>
-#include <stdbool.h>
-
 #include <freertos/FreeRTOS.h>  // free rtos lig
 #include <freertos/task.h>      // free rtos task lib
-
 #include <driver/gpio.h>        // gpio lib
-
 #include <esp_log.h>            // log lib
+#include <esp_err.h>            // error log check
+#include <esp_task_wdt.h>       // watchdog
+
+static const char *TAG = "led blink";
 
 // rgb led pin mapping
-const uint64_t red_led_pin = GPIO_NUM_46;
-const uint64_t green_led_pin = GPIO_NUM_0;
-const uint64_t blue_led_pin = GPIO_NUM_45;
+#define red_led_pin     GPIO_NUM_46
+#define green_led_pin   GPIO_NUM_0
+#define blue_led_pin    GPIO_NUM_45
 
-const char *TAG ="red blink";
+// timing mapping
+#define red_period_ms       500U
+#define green_period_ms      1000U
+#define blue_period_ms      2000U
 
-bool red_led_state = true;      // init true, electrical circuit is active low
+#define stack_size (configMINIMAL_STACK_SIZE * 2U)  // define stack size  for gpio + watchdog to verify high water mark 2048
+#define task_priority   (tskIDLE_PRIORITY + 2U)     // task priority
+#define core_zero 0     // core id 0
 
-#define stack_size configMINIMAL_STACK_SIZE  // stack size in bytes
+typedef struct {
+    const char *taskName;   // task name
+    gpio_num_t gpio_pin;    // gpio pin number
+    uint32_t period_ms;     // period ms blink
+    BaseType_t core_id;     // core id
+} led_task_config_t;
 
-StaticTask_t x_task_buffer;     // variable to hold task data structure
+// static allocation memory in internal DRAM (.bss)
+static StaticTask_t s_led_tcb;    // tcb
+static StackType_t s_led_stack[stack_size];   // task stack
+static TaskHandle_t s_led_handles = NULL;   // task handler
 
-StackType_t stack_size_task_buffer[stack_size];     // array to use task stack
+// const config 
+static const led_task_config_t led_task_config = {
+    .taskName = "red task",
+    .gpio_pin = red_led_pin,
+    .period_ms = red_period_ms,
+    .core_id = core_zero
+};
 
-const BaseType_t core_zero = 0;
+// task function
+static void ledBlinkTask(void *pvParameters){
 
-TaskHandle_t handle_task_red_blink = NULL;
+    configASSERT(pvParameters != NULL);     // validate pointer
+    const led_task_config_t *config = (const led_task_config_t*)pvParameters;   // convert from void to led_task_config_t
 
-void red_blink(void *param){
-    configASSERT((uint32_t)param == 1UL);
+    // validate configuration
+    configASSERT(GPIO_IS_VALID_OUTPUT_GPIO(config->gpio_pin));  // check gpio is valid output
+    configASSERT(config->period_ms > 0);    // check period must greater than 0
 
-    for (;;)
+    esp_err_t err = esp_task_wdt_add(NULL);     // register task to watchdof
+    configASSERT(err == ESP_OK);    // check is watchdog register
+
+    uint32_t led_state = 0U;    // variable for save led state
+    TickType_t const lastWakeUp = xTaskGetTickCount();    // count tick since task called
+    const TickType_t frequency = pdMS_TO_TICKS(config->period_ms);  // frequency blink, grab from config parameter
+
+    configASSERT(frequency > 0U);    // check frequeency greater than 0
+
+    for (;;)    // infinite loop
     {
-        red_led_state = !red_led_state;                 // change state
-        gpio_set_level(red_led_pin, red_led_state);     // update output state
-        vTaskDelay(pdMS_TO_TICKS(500));                 // 500ms
+        vTaskDelayUntil(&lastWakeUp, frequency);    // periodic time
+        led_state = (led_state == 0U) ? 1U : 0U;    // update led state
+        err = gpio_set_level(config->gpio_pin, led_state);  // set gpio output state
+        if (err != ESP_OK)
+        {
+            ESP_LOGE(TAG,"[%s] gpio write failed: %s", config->taskName, esp_err_to_name(err));
+            // fault handle or safe-state
+        }
 
+        // prove task watchdog is alive, not deadlock
+        err = esp_task_wdt_reset();
+        configASSERT(err== ESP_OK);
     }
+
+    // defensive cleanup if loop is break
+    (void) esp_task_wdt_delete(NULL);
+    vTaskDelete(NULL);
 }
 
-void task_red_blink(void){
+esp_err_t led_init(void){
+    const led_task_config_t *cfg = &led_task_config;
+
+    // check gpio pin is valid
+    if (!GPIO_IS_VALID_OUTPUT_GPIO(cfg->gpio_pin))
+    {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    // config gpio as output
+    gpio_config_t io_conf = {
+        .pin_bit_mask = (1UL << cfg->gpio_pin),
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE
+    };
+
+    esp_err_t err = gpio_config(&io_conf);  // implement gpio config
+    if (err != ESP_OK)
+    {
+        return err;
+    }
+
+    err = gpio_set_level(cfg->gpio_pin, 0U);
+    if (err != ESP_OK)
+    {
+        return err;
+    }
 
     // create static task
-    handle_task_red_blink = xTaskCreateStaticPinnedToCore(
-        red_blink,              // func - implement task
-        "task red blink",
-        stack_size,             // stack size in bytes
-        (void*)1,               // parameter passing into the task
-        1,                      // task priority low 0 - 24 high
-        stack_size_task_buffer, // array to use as task stack
-        &x_task_buffer,
-        core_zero
+    s_led_handles = xTaskCreateStaticPinnedToCore(
+        ledBlinkTask,   // task function
+        cfg->taskName,  // task name
+        stack_size,     // task stack size
+        (void*)cfg,     // pointer parameter pass to task function
+        task_priority,  // task priority
+        &s_led_stack,   // array to use in task
+        &s_led_tcb,     // task control block
+        cfg->core_id    // core id
     );
+
+    if (s_led_handles == NULL)
+    {
+        return ESP_ERR_NO_MEM;
+    }
+
+    return ESP_OK;
 }
 
 void app_main(void)
 {
-    gpio_set_direction(red_led_pin, GPIO_MODE_OUTPUT);              // configure red led pin as output
-    gpio_set_level(red_led_pin, red_led_state);                     // set output off (high), (low is turn on)
-
-    task_red_blink();
-
-    while (1)
+    esp_err_t status = led_init();
+    if (status != ESP_OK)
     {
-        vTaskDelay(pdMS_TO_TICKS(5000));
-        ESP_LOGI(TAG,":%d bytes",uxTaskGetStackHighWaterMark(handle_task_red_blink));
+        ESP_LOGE(TAG,"critical led init fail:%s",esp_err_to_name(status));
+
+        
+        abort();
     }
-    
 }
