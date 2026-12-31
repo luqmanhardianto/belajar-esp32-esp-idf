@@ -73,7 +73,7 @@ static void ledBlinkTask(void *pvParameters){
         vTaskDelayUntil(&lastWakeUp, frequency);    // periodic time
         led_state = (led_state == 0U) ? 1U : 0U;    // update led state
         err = gpio_set_level(config->gpio_pin, led_state);  // set gpio output state
-        ESP_LOGI(TAG,"free bytes:%u bytes",uxTaskGetStackHighWaterMark(NULL));
+        ESP_LOGI(TAG,"%s - free space:%u bytes", config->taskName, uxTaskGetStackHighWaterMark(NULL));
         if (err != ESP_OK)
         {
             ESP_LOGE(TAG,"[%s] gpio write failed: %s", config->taskName, esp_err_to_name(err));
