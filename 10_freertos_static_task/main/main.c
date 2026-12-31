@@ -56,7 +56,7 @@ static void ledBlinkTask(void *pvParameters){
     configASSERT(err == ESP_OK);    // check is watchdog register
 
     uint32_t led_state = 0U;    // variable for save led state
-    TickType_t const lastWakeUp = xTaskGetTickCount();    // count tick since task called
+    TickType_t lastWakeUp = xTaskGetTickCount();    // count tick since task called
     const TickType_t frequency = pdMS_TO_TICKS(config->period_ms);  // frequency blink, grab from config parameter
 
     configASSERT(frequency > 0U);    // check frequeency greater than 0
@@ -93,7 +93,7 @@ esp_err_t led_init(void){
 
     // config gpio as output
     gpio_config_t io_conf = {
-        .pin_bit_mask = (1UL << cfg->gpio_pin),
+        .pin_bit_mask = (1ULL << cfg->gpio_pin),
         .mode = GPIO_MODE_OUTPUT,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .pull_up_en = GPIO_PULLUP_DISABLE,
@@ -119,7 +119,7 @@ esp_err_t led_init(void){
         stack_size,     // task stack size
         (void*)cfg,     // pointer parameter pass to task function
         task_priority,  // task priority
-        &s_led_stack,   // array to use in task
+        s_led_stack,    // array to use in task
         &s_led_tcb,     // task control block
         cfg->core_id    // core id
     );
@@ -139,7 +139,7 @@ void app_main(void)
     {
         ESP_LOGE(TAG,"critical led init fail:%s",esp_err_to_name(status));
 
-        
+
         abort();
     }
 }
