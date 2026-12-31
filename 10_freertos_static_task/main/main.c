@@ -42,12 +42,11 @@ static StaticTask_t s_led_tcb[LED_ID_COUNT];    // tcb array 3 index
 static StackType_t s_led_stack[LED_ID_COUNT][stack_size];   // task stack array 3 index each index have stack size 
 static TaskHandle_t s_led_handles[LED_ID_COUNT] = {NULL};   // task handler array 3 index, each index equal NULL
 
-// const config 
-static const led_task_config_t led_task_config = {
-    .taskName = "red task",
-    .gpio_pin = red_led_pin,
-    .period_ms = red_period_ms,
-    .core_id = core_zero
+// const config for each index. this format is [index] = {value}
+static const led_task_config_t led_task_config[LED_ID_COUNT] = {
+    [LED_ID_RED] = {.taskName = "red task", .gpio_pin = red_led_pin, .period_ms = red_period_ms, .core_id = core_zero},
+    [LED_ID_GREEN] = {.taskName = "green task", .gpio_pin = green_led_pin, .period_ms = green_period_ms, .core_id = core_zero},
+    [LED_ID_BLUE] = {.taskName = "blue task", .gpio_pin = blue_led_pin, .period_ms = blue_period_ms, .core_id = core_zero}
 };
 
 // task function
